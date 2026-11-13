@@ -432,12 +432,19 @@ export function ConfirmDialog({ action, onConfirm, onClose }: {
           </div>
         )}
 
-        <div className="mx-5 my-3 bg-warn-bg border border-[0.5px] border-warn-border rounded-lg px-3 py-2 flex items-center gap-2 text-[11px] text-warn">
-          <span className="bg-warn-accent text-white text-[9px] font-bold px-[5px] py-px rounded-[3px] tracking-[0.05em] shrink-0">SIM</span>
-          {action.warning ?? 'Modo simulação — nenhum dado real será alterado.'}
-        </div>
+        {/* Faixa de aviso — SÓ aparece quando quem chama passa um `warning` real.
+            Antes havia um fallback "Modo simulação — nenhum dado real será
+            alterado", resquício do protótipo: 9 dos 10 diálogos do app caíam
+            nele e exibiam essa frase enquanto apagavam carga de verdade
+            (Raphael, 13/11). Aviso que não é verdade é pior que aviso nenhum. */}
+        {action.warning && (
+          <div className="mx-5 my-3 bg-warn-bg border border-[0.5px] border-warn-border rounded-lg px-3 py-2 flex items-center gap-2 text-[11px] text-warn">
+            <span className="bg-warn-accent text-white text-[9px] font-bold px-[5px] py-px rounded-[3px] tracking-[0.05em] shrink-0">ATENÇÃO</span>
+            {action.warning}
+          </div>
+        )}
 
-        <div className="px-5 pb-4 pt-3 flex gap-2 justify-end">
+        <div className={cn('px-5 pb-4 flex gap-2 justify-end', action.warning ? 'pt-3' : 'pt-4')}>
           <Btn onClick={onClose}>Cancelar</Btn>
           <Btn variant={variant} onClick={() => { onConfirm(); onClose() }}>
             {action.confirmLabel ?? 'Confirmar'}

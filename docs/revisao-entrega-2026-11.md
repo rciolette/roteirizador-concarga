@@ -183,8 +183,50 @@ ANDRE, PEDRO) — dúvida ainda aberta com o Marcelo.
 
 ---
 
-## 6. O que ainda não foi testado de ponta a ponta
+## 6. Teste de ponta a ponta — 13/11/2026
 
-Sem importação do SIAT no dia da revisão, ficaram sem exercício com dados reais:
-grade de NFs com volume, montagem de carga, geração do XLSX de ACERTO DE CANHOTO
-e link do Maps com paradas reais. Basta importar o SIAT e montar uma carga.
+Rodado com dados reais: **377 NFs, 89 rotas, 33.600 kg** importadas do SIAT.
+Carga de teste montada na rota 32.0 CONTAGEM (8 NFs, 1.271,5 kg) e desfeita ao
+final — o dia ficou limpo.
+
+| Pedido do Marcelo (02/10) | Resultado |
+|---|---|
+| Sugerido no topo da lista das placas | ✅ `SUGERIDO PARA 32.0 CONTAGEM` → `GYH6755 \| EPC \| 3/4 · CADASTRADO · 4.000 kg` |
+| Cadastro de rotas para sugestão de placa | ✅ a placa veio de `veiculo_preferencias`, com o motivo na linha |
+| Criar rota com placa a definir | ✅ salvou; o botão "Aprovar" ficou desabilitado até definir o veículo |
+| Alterar carga aprovada/enviada | ✅ "Carga reaberta para edição (estava aprovada)" |
+| Carga excluída devolve as notas | ✅ "Em uso 8" → 0 e a rota de entrega voltou ao segmentador |
+| Inconsistência na importação | ⚠️ não testável sob demanda — exige NF mudando de rota no SIAT entre duas importações |
+| Resetar o dia | ✅ testado 2×; lista o que apaga e o que mantém |
+| Relatório de separação das notas | ✅ gerou `Notas131126.xlsx` (8.366 bytes, zip válido) |
+
+A ocupação apareceu como **31,8% sobre 4.000 kg**, confirmando que a grade usa
+`veiculo_capacidades` (com a chave `configuracoes.pesos` ainda viva daria 51%
+sobre 2.500 kg).
+
+### Bug encontrado e corrigido no mesmo dia
+
+O `ConfirmDialog` tinha um texto de fallback do tempo do protótipo:
+`action.warning ?? 'Modo simulação — nenhum dado real será alterado.'`. Como só
+o "Resetar o dia" passava `warning`, **9 dos 10 diálogos do app exibiam essa
+frase enquanto executavam de verdade** — inclusive o de excluir carga. Risco
+nos dois sentidos: apagar achando que era teste, ou não confiar no app.
+
+Corrigido: a faixa só aparece quando há `warning` de verdade, o selo virou
+`ATENÇÃO`, e as três ações irreversíveis (excluir rota, excluir carga, resetar
+o dia) passaram a declarar que não dá para desfazer.
+
+### Pontos menores vistos no teste (não corrigidos)
+
+- **"Aprovar todas (N)"** conta também as cargas com "placa a definir", que
+  depois ficam de fora do lote. Não aprova indevidamente — só engana o contador.
+- O salvar sem placa usa **`window.confirm()` nativo**, destoando do
+  `ConfirmDialog` do resto do app; em ambientes que bloqueiam diálogos nativos
+  ele falha em silêncio.
+
+### Ambiente
+
+O `npm run dev` estava quebrado nesta máquina desde 03/11: o binário
+`next-swc.darwin-arm64.node` (121 MB) havia sumido de `node_modules/@next/`, e
+sem ele o Turbopack não sobe. Um `npm install` comum não resolve — é preciso
+apagar a pasta do pacote e reinstalar. Não afeta o repositório nem a Vercel.

@@ -176,6 +176,7 @@ function RouteCard({ rota, onUpdateStatus, onAskConfirm, enderecoOrigem }: {
                   title: `Excluir rota ${rota.codigoRota}`,
                   description: 'A rota é apagada de vez — nada fica salvo no banco. As NFs, a rota de entrega e o veículo voltam a ficar livres para nova montagem.',
                   details: detalhes,
+                  warning: 'Não dá para desfazer: a rota apagada não fica salva em lugar nenhum.',
                   confirmLabel: 'Excluir rota',
                   confirmVariant: 'danger-soft',
                 }, () => onUpdateStatus(rota.id, 'rejeitada'))}
@@ -1009,6 +1010,7 @@ export default function RotasPage() {
           { label: 'Veículo',          value: rota.veiculo ? rotuloVeiculo(rota.veiculo) : '—' },
           { label: 'Conteúdo',         value: `${rota.qtdNotas} NFs · ${formatPeso(rota.pesoTotal)}` },
         ],
+        warning: 'Não dá para desfazer: a carga apagada não fica salva em lugar nenhum.',
         confirmLabel: 'Excluir carga',
         confirmVariant: 'danger-soft',
       },
