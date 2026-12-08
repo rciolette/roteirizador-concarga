@@ -63,4 +63,18 @@ Só dois MCPs são autorizados aqui — ver `.claude/CLAUDE.md` para a regra com
   e o cálculo de ocupação.
 - **Frota do dia**: `disponivel_hoje` sem filtro de `ativo` conta ~1.340 veículos
   inativos que o SIAT ainda marca. A frota real são ~104 ativos.
+- **Confirmação do operador**: usar o `ConfirmDialog` de `components/ui`, nunca
+  `window.confirm`. A faixa de aviso só aparece com `warning` preenchido — e só
+  em ação irreversível, com texto verdadeiro.
+- **Permissões**: a trava real é `exigirPermissao('<ação>')` dentro de cada rota
+  de API; `lib/rbac.ts` cobre as páginas (via `proxy.ts`) e serve de mapa de
+  referência para as APIs.
+- **Envio ao motorista**: fora de escopo (08/12/2026). O operador copia o link
+  do Maps e manda pelo canal dele; "Enviada" é marcação manual.
 - Branch de trabalho: `main`.
+
+## Operação
+
+O dia a dia do painel, o que roda sozinho e o que fazer quando algo falha estão
+em `docs/operacao-diaria.md`. O histórico da revisão de entrega está em
+`docs/revisao-entrega-2026-11.md`.

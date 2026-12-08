@@ -74,7 +74,15 @@ docs/                      → especificação, pedidos do Marcelo, revisões
 - **Capacidade por veículo**: tabela `veiculo_capacidades`.
 - **Peso** sempre em kg exatos, nunca em toneladas.
 
+## Operação
+
+`docs/operacao-diaria.md` descreve o dia de trabalho no painel, o cron de sync da
+frota, o que fazer quando a importação falha e como os perfis de acesso funcionam.
+
 ## Deploy
 
 Push na `main` → deploy automático na Vercel. Rodar `npx tsc --noEmit` e
 `npm run build` antes.
+
+O cron de sync da frota (`vercel.json`, 06:10) depende de `CRON_SECRET` existir
+no projeto da Vercel: sem ele a rota responde 503 e o sync não acontece.

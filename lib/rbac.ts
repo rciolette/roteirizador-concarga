@@ -13,16 +13,24 @@ export const ROTA_PERMISSAO: Record<string, string | null> = {
   '/perfil':        null,
 }
 
-// API routes.
+// API routes — REFERÊNCIA, não enforcement. Quem tranca de fato é a própria
+// rota, que chama `exigirPermissao('<ação>')` no handler (ver lib/auth-server.ts);
+// o proxy deixa /api/* passar e espera o 401/403 do handler. Esta tabela existe
+// para dar o mapa completo de uma olhada — mantenha-a em dia ao criar uma rota.
 export const API_PERMISSAO: Record<string, string> = {
-  '/api/config':           'webhooks',
-  // Os webhooks do n8n saíram do escopo: a roteirização por IA foi aposentada
-  // (fluxo manual) e o envio ao motorista nunca existiu no n8n (02/11).
-  '/api/siat':             'importar',
-  '/api/usuarios':         'usuarios',
-  '/api/convites':         'usuarios',
-  '/api/empresa':          'empresa',
-  '/api/logs':             'logs',
+  '/api/config':                'webhooks',
+  '/api/siat':                  'importar',
+  '/api/siat/motoristas':       'importar',
+  '/api/sync-frota':            'importar',  // POST; o GET do cron usa CRON_SECRET
+  '/api/seed-disponibilidade':  'importar',
+  '/api/usuarios':              'usuarios',
+  '/api/convites':              'usuarios',
+  '/api/empresa':               'empresa',
+  '/api/logs':                  'logs',
+  '/api/logs/acesso':           'logs',
+  // Sem ação específica: exigem apenas sessão válida.
+  // /api/perfil · /api/avatar · /api/geocode
+  // Públicas por natureza (fluxo de convite): /api/ativar-conta · /api/convites/aceitar
 }
 
 // Retorna a ação exigida para uma rota de página.
