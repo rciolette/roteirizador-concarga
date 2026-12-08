@@ -154,14 +154,33 @@ de `todayISO()` em `AppDataProvider.tsx` e `MapaDashboard.tsx`.
 Conferido: às 22h de Brasília o método antigo devolvia `2026-11-03` e o novo
 devolve `2026-11-02`; de manhã os dois concordam.
 
+### 3.7 ✅ Os dois pontos menores do teste (08/12)
+
+**"Aprovar todas (N)" contava cargas sem placa.** O rótulo usava o total de
+cargas aguardando, enquanto `pedirAprovarTodas` só aprova as que têm veículo.
+Agora o contador mostra as aprováveis, o botão fica desabilitado quando nenhuma
+pode ser aprovada, e o tooltip diz quantas estão com "placa a definir".
+
+**`window.confirm()` nativo ao salvar sem placa.** Eram dois diálogos nativos em
+sequência (placa a definir e Solução SAC pendente), destoando do resto do app e
+falhando em silêncio onde o navegador bloqueia diálogo nativo. Viraram um único
+`ConfirmDialog`, com os detalhes da carga e as notas com SAC listadas. Sem nada
+a avisar, segue salvando direto.
+
+Conferido no app com 594 NFs reais: o diálogo abre com "Salvar carga 30.4 LESTE
+· 5 NFs · 128 kg · placa a definir", e depois de salvar o botão mostra
+"Aprovar todas (0)", desabilitado, explicando o motivo.
+
 ---
 
 ## 4. Pendências
 
-### 4.1 🟡 O link do Maps não chega ao motorista
-O disparo de WhatsApp foi removido de propósito: o webhook `enviar-motorista`
-nunca existiu no n8n. "Enviada" é marcação manual do operador, que precisa
-copiar o link e mandar à mão.
+### 4.1 ⬜ Envio do link ao motorista — FORA DE ESCOPO
+Decisão do Raphael em 08/12: não entra nesta entrega. O operador copia o link
+do Maps e manda ao motorista pelo canal de sempre; "Enviada" segue como
+marcação manual. O webhook `enviar-motorista` nunca existiu no n8n, e o n8n saiu
+do produto. Se um dia for automatizar, o caminho natural é a SendPulse, já
+usada pelo chatbot.
 
 ### 4.2 🟢 H2 — frota sem alocação padrão
 26 veículos cobrem 44 rotas de entrega. Faltam as placas que não casaram com
@@ -216,13 +235,14 @@ Corrigido: a faixa só aparece quando há `warning` de verdade, o selo virou
 `ATENÇÃO`, e as três ações irreversíveis (excluir rota, excluir carga, resetar
 o dia) passaram a declarar que não dá para desfazer.
 
-### Pontos menores vistos no teste (não corrigidos)
+### Pontos menores vistos no teste
 
-- **"Aprovar todas (N)"** conta também as cargas com "placa a definir", que
-  depois ficam de fora do lote. Não aprova indevidamente — só engana o contador.
-- O salvar sem placa usa **`window.confirm()` nativo**, destoando do
-  `ConfirmDialog` do resto do app; em ambientes que bloqueiam diálogos nativos
-  ele falha em silêncio.
+Os dois foram corrigidos em 08/12 — ver 3.7.
+
+Fica para revisão após uso: `components/ui/SolicitarEdicoes.tsx` ainda usa um
+`window.confirm()` para excluir um pedido. É o canal interno Raphael ↔ Marcelo,
+fora do fluxo do operador, e trocá-lo exige cuidado com a sobreposição de
+diálogos dentro do modal.
 
 ### Ambiente
 

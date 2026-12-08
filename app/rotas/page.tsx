@@ -634,7 +634,12 @@ function CargaPorVeiculoPanel({ rotas, onExcluir, onReabrir, onAprovarTodas, onR
   // Rejeitada liberou o veículo — não conta como carga. Cargas com "placa a
   // definir" (sem veículo) entram na lista para não ficarem invisíveis.
   const linhas = rotas.filter(r => r.status !== 'rejeitada')
+  // Só entra no lote a carga que já tem veículo — "placa a definir" não pode
+  // ser aprovada e pedirAprovarTodas a deixa de fora. O contador seguia o total
+  // de aguardando e prometia um número que o lote não cumpria (Raphael, 08/12).
   const aguardando = linhas.filter(r => r.status === 'aguardando').length
+  const aprovaveis = linhas.filter(r => r.status === 'aguardando' && r.veiculo).length
+  const semPlaca   = aguardando - aprovaveis
   if (linhas.length === 0) return null
   return (
     <Card>
@@ -671,11 +676,21 @@ function CargaPorVeiculoPanel({ rotas, onExcluir, onReabrir, onAprovarTodas, onR
             </button>
           )}
           {aguardando > 0 && onAprovarTodas && (
-            <Btn size="sm" variant="success" onClick={onAprovarTodas}>
+            <Btn
+              size="sm"
+              variant="success"
+              onClick={onAprovarTodas}
+              disabled={aprovaveis === 0}
+              title={aprovaveis === 0
+                ? `${semPlaca} carga(s) aguardando estão com "placa a definir" — defina o veículo antes de aprovar`
+                : semPlaca > 0
+                  ? `${semPlaca} carga(s) com "placa a definir" ficam de fora do lote`
+                  : undefined}
+            >
               <svg className="w-[11px] h-[11px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M3 8l3.5 3.5L13 5"/>
               </svg>
-              <span className="font-semibold">Aprovar todas ({aguardando})</span>
+              <span className="font-semibold">Aprovar todas ({aprovaveis})</span>
             </Btn>
           )}
         </div>

@@ -34,15 +34,16 @@ const BV: Record<BtnVariant, string> = {
 }
 
 export function Btn({
-  children, variant = 'default', onClick, disabled, style, size = 'md',
+  children, variant = 'default', onClick, disabled, style, size = 'md', title,
 }: {
   children: ReactNode; variant?: BtnVariant; onClick?: () => void;
-  disabled?: boolean; style?: CSSProperties; size?: 'sm' | 'md'
+  disabled?: boolean; style?: CSSProperties; size?: 'sm' | 'md'; title?: string
 }) {
   return (
     <button
       onClick={onClick}
       disabled={disabled}
+      title={title}
       style={style}
       className={cn(
         'inline-flex items-center gap-[5px] rounded-lg font-medium font-sans border border-[0.5px]',

@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { cn, hojeISO } from '@/lib/utils'
 import { useNotasFiscais, filtrosPadrao, type PageSize, type NotasFiltros, type FonteNotas } from '@/hooks/useNotasFiscais'
 import { Segmentador, PainelSegmentadores } from '@/components/ui/Segmentadores'
+import { ConfirmDialog, type ConfirmAction } from '@/components/ui'
 import { useColunasRedimensionaveis, type ColunaDef } from '@/hooks/useColunasRedimensionaveis'
 
 import { useAppData } from '@/components/providers/AppDataProvider'
@@ -485,6 +486,7 @@ export function NotasTable({ fonte = 'livres' }: { fonte?: FonteNotas }) {
   const larguraTotal = COLUNAS.reduce((t, c) => t + (colunas.larguras[c.key] ?? c.largura), 0)
   const [gerandoRota, setGerandoRota] = useState(false)
   const [msgRota, setMsgRota] = useState('')
+  const [confirmSalvar, setConfirmSalvar] = useState<ConfirmAction | null>(null)
   const [veiculoSel, setVeiculoSel] = useState<string | null>(null)
   const [capacidades, setCapacidades] = useState<CapacidadeVeiculo[]>([])
   useEffect(() => { listarCapacidades().then(setCapacidades).catch(() => {}) }, [])
@@ -513,22 +515,46 @@ export function NotasTable({ fonte = 'livres' }: { fonte?: FonteNotas }) {
   // Fluxo MANUAL: filtrar → marcar → escolher Placa → Salvar rota.
   // A rota nasce "aguardando" e reserva NFs, rotas de entrega e veículo numa
   // única transação no banco (RPC rota_salvar). "Aprovar" é etapa posterior.
-  async function handleGerarRota() {
+  /**
+   * Pergunta antes de salvar, quando há o que avisar: carga sem placa e/ou
+   * notas com Solução SAC pendente. Usa o ConfirmDialog do app — antes eram
+   * dois `window.confirm` nativos em sequência, que destoavam do resto da
+   * interface e sumiam em silêncio onde o navegador bloqueia diálogo nativo
+   * (Raphael, 08/12). Sem nada a avisar, salva direto, como já era.
+   */
+  function handleGerarRota() {
     if (!selecionadas.length || gerandoRota) return
-    // Placa a definir (Marcelo, 02/10): a carga pode ser salva sem veículo e
-    // recebe a placa depois — só não pode ser aprovada assim.
-    if (!veiculoSelValido && !window.confirm(
-      'Nenhuma placa escolhida. Salvar a carga com "placa a definir"? Ela só poderá ser aprovada depois que o veículo for definido.')) {
-      return
-    }
 
     const comAlerta = selecionadas.filter(n =>
       n.solucaoSac && !n.indRee && n.solucaoSac.trim().toUpperCase() !== 'REENTREGA')
-    if (comAlerta.length > 0 && !window.confirm(
-      `${comAlerta.length} nota(s) selecionada(s) têm Solução SAC pendente (⚠). Incluir mesmo assim na rota?`)) {
+    const semPlaca = !veiculoSelValido
+
+    if (!semPlaca && comAlerta.length === 0) {
+      salvarRota()
       return
     }
 
+    const avisos: string[] = []
+    if (semPlaca) avisos.push('a carga fica com "placa a definir" e só poderá ser aprovada depois que o veículo for escolhido')
+    if (comAlerta.length > 0) avisos.push(`${comAlerta.length} nota(s) têm Solução SAC pendente`)
+
+    const veiculo = veiculosLivres.find(v => v.id === veiculoSelValido)
+    setConfirmSalvar({
+      title: `Salvar carga ${codigoRota}`,
+      description: `Confira antes de salvar: ${avisos.join(' e ')}.`,
+      details: [
+        { label: 'Notas fiscais', value: `${selecionadas.length} NFs · ${formatPeso(pesoSel)}` },
+        { label: 'Veículo',       value: veiculo ? veiculo.rotulo : 'placa a definir' },
+        ...(comAlerta.length > 0
+          ? [{ label: 'Solução SAC pendente', value: comAlerta.slice(0, 6).map(n => n.numnfs).join(', ') + (comAlerta.length > 6 ? ` e mais ${comAlerta.length - 6}` : '') }]
+          : []),
+      ],
+      confirmLabel: semPlaca ? 'Salvar com placa a definir' : 'Salvar carga',
+      confirmVariant: semPlaca ? 'warn-soft' : 'primary',
+    })
+  }
+
+  async function salvarRota() {
     setGerandoRota(true)
     setMsgRota('')
     try {
@@ -954,6 +980,14 @@ export function NotasTable({ fonte = 'livres' }: { fonte?: FonteNotas }) {
         </div>
       </div>
 
+
+      {confirmSalvar && (
+        <ConfirmDialog
+          action={confirmSalvar}
+          onConfirm={salvarRota}
+          onClose={() => setConfirmSalvar(null)}
+        />
+      )}
     </div>
   )
 }
