@@ -184,8 +184,8 @@ usada pelo chatbot.
 
 ### 4.2 🟢 H2 — frota sem alocação padrão
 26 veículos cobrem 44 rotas de entrega. Faltam as placas que não casaram com
-veículo ativo (MOISES VINICIUS, PAULINHO, MARCELO F, NESTOR, MOACIR, ALESSANDRO,
-ANDRE, PEDRO) — dúvida ainda aberta com o Marcelo.
+veículo ativo (8 apelidos de motorista, ex.: MOTORISTA A, MOTORISTA B — lista
+completa na planilha ROTAS_13.02) — dúvida ainda aberta com o Marcelo.
 
 ---
 
