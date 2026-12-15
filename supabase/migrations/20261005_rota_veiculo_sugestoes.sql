@@ -34,5 +34,5 @@ grant execute on function public.rota_veiculo_sugestoes(date) to authenticated;
 -- 05/10/2026, a partir da aba "Rotas" da planilha ROTAS_13.02 (coluna Rota ×
 -- coluna PLACA, que na planilha traz o nome do motorista). 26 veículos ativos
 -- casaram pelo nome do motorista, cobrindo 44 rotas de entrega. Os apelidos sem
--- motorista ativo correspondente ficaram de fora: MOISES VINICIUS, PAULINHO,
--- MARCELO F, NESTOR, MOACIR, ALESSANDRO (ambíguo), ANDRE e PEDRO "2ª carga".
+-- motorista ativo correspondente ficaram de fora: 8 apelidos (ex.: MOTORISTA A,
+-- MOTORISTA B, um ambíguo e um de "2ª carga") — lista na planilha ROTAS_13.02.

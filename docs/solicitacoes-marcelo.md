@@ -2,7 +2,7 @@
 
 Este arquivo é a **memória versionada** dos pedidos do Marcelo. O que ele
 escreve no botão **"Solicitar edições"** (canto inferior direito, visível só
-para `rciolette@gmail.com` e `marcelo@concarga.com.br`) fica na tabela
+para `owner@exemplo.com.br` e `cliente@exemplo.com.br` — os e-mails reais estão em `lib/solicitacoes.ts`) fica na tabela
 `solicitacoes_edicao` do Supabase; aqui ficam as decisões já tomadas, para que
 Raphael e Claude consigam planejar juntos sem depender de print de WhatsApp.
 
@@ -73,8 +73,8 @@ operador copia e manda à mão, porque o webhook de envio nunca existiu.
 
 ## Dúvidas em aberto com o Marcelo
 
-1. Placas dos motoristas que não casaram com veículo ativo: MOISES VINICIUS,
-   PAULINHO, MARCELO F, NESTOR, MOACIR, ALESSANDRO, ANDRE e PEDRO.
+1. Placas dos motoristas que não casaram com veículo ativo: 8 apelidos
+   (ex.: MOTORISTA A, MOTORISTA B — lista completa na planilha ROTAS_13.02).
 2. Rotas de entrega sem veículo preferencial: rodízio proposital ou falta de
    cadastro?
 3. O perfil de operador deve perder o botão "Aprovar"?
